@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>文言文加解密 · 工具箱</title>
+<meta name="description" content="魔曰 Abracadabra：把文字加密成一段文言文，也能还原回来。纯前端，密文与官网互通。">
+<meta name="theme-color" content="#fb7299">
+<link rel="stylesheet" href="../css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('toy-theme');
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<div class="topline">
+  <a class="back" href="../index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+    <span>回主页</span>
+  </a>
+</div>
+
+<main class="wrap">
+  <div class="head">
+    <h1>文言文加解密</h1>
+    <p>魔曰 Abracadabra：明文经压缩、AES-256 加密后铺成一段文言文，配同一把密钥即可还原。</p>
+  </div>
+
+  <div id="msg" class="msg"></div>
+
+  <div class="io">
+    <div class="pane">
+      <div class="pane-head"><span class="title">原文</span><span class="count" id="in-count">0 字</span></div>
+      <textarea id="in" class="editor" data-count="in-count" spellcheck="false" placeholder="在这里输入要加密的文字，或等待解出的原文"></textarea>
+    </div>
+    <div class="pane">
+      <div class="pane-head"><span class="title">文言文</span><span class="count" id="out-count">0 字</span></div>
+      <textarea id="out" class="editor" data-count="out-count" spellcheck="false" placeholder="加密后的文言文会出现在这里，也可以直接粘贴密文进来解密"></textarea>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn primary" id="enc">加密 →</button>
+    <button class="btn" id="dec">← 解密</button>
+    <button class="btn" data-copy="out">复制结果</button>
+    <button class="btn" data-swap="in,out">交换</button>
+    <button class="btn" id="demo">填个示例</button>
+    <button class="btn" data-clear="in,out">清空</button>
+    <span class="spacer"></span>
+    <span class="field-label">密钥</span>
+    <input id="key" class="set-input" value="ABRACADABRA" spellcheck="false" autocomplete="off" placeholder="默认 ABRACADABRA">
+  </div>
+
+  <section class="info">
+    <h3>说明</h3>
+    <ul>
+      <li>算法来自开源项目 <b>魔曰 Abracadabra</b>（<a href="https://github.com/SheepChef/Abracadabra" target="_blank" rel="noopener">SheepChef/Abracadabra</a>），本页内嵌的是它的浏览器构建 v3.8.0，与官网 <a href="https://abra.js.org/" target="_blank" rel="noopener">abra.js.org</a> 同版本，两边生成的密文可以互相解开。</li>
+      <li>流程：明文 → Unishox2 压缩 → AES-256 加密 → 按文言句式模板铺开。同一段文字每次加密得到的句子都不一样，但都能解回原文。</li>
+      <li><b>密钥</b>默认 <code>ABRACADABRA</code>，与官网默认值一致；解密必须用加密时那把密钥，填错会直接报错。</li>
+      <li>解密时会忽略密文里的标点、空格和换行，整段粘进来即可；「稀释」「骈文」「高级加密」等选项本页没有开放，用的是默认配置。</li>
+      <li>引擎文件约 4.8 MB，第一次打开本页要下载一次，之后走浏览器缓存，断网也能继续用。</li>
+      <li>用默认密钥加密只算遮挡视线——密钥是公开的，要真正保密请换成自己的密钥。</li>
+    </ul>
+  </section>
+</main>
+
+<script src="../js/common.js"></script>
+<script src="../js/wenyan.js"></script>
+<script>
+(function () {
+  var inEl = document.getElementById('in');
+  var outEl = document.getElementById('out');
+  var keyEl = document.getElementById('key');
+
+  function friendly(e) {
+    var m = String((e && e.message) || e);
+    if (/Bad Input or Incorrect Key/i.test(m)) return '解密失败：密钥不对，或者密文被截断、被改动过';
+    if (/Checksum Mismatch/i.test(m)) return '解密失败：这段内容不是魔曰密文，或者密钥不对';
+    return m;
+  }
+
+  function key() {
+    return (keyEl.value || '').trim() || ToyWenyan.DEFAULT_KEY;
+  }
+
+  function doIt(mode) {
+    Toy.hideMsg('msg');
+    // 左边永远放原文、右边永远放文言文；内容放错边就先搬过去
+    if (mode === 'enc' && !inEl.value.trim() && outEl.value.trim()) {
+      Toy.setVal(inEl, outEl.value); Toy.setVal(outEl, '');
+    }
+    if (mode === 'dec' && !outEl.value.trim() && inEl.value.trim()) {
+      Toy.setVal(outEl, inEl.value); Toy.setVal(inEl, '');
+    }
+    var src = mode === 'enc' ? inEl : outEl;
+    var dst = mode === 'enc' ? outEl : inEl;
+    if (!src.value.trim()) { Toy.showMsg('msg', '请输入内容'); return; }
+    try {
+      var res = mode === 'enc'
+        ? ToyWenyan.encode(src.value, key())
+        : ToyWenyan.decode(src.value, key());
+      Toy.setVal(dst, res);
+      Toy.reveal(dst);
+    } catch (e) {
+      Toy.showMsg('msg', friendly(e));
+    }
+  }
+
+  document.getElementById('enc').addEventListener('click', function () { doIt('enc'); });
+  document.getElementById('dec').addEventListener('click', function () { doIt('dec'); });
+  document.getElementById('demo').addEventListener('click', function () {
+    Toy.setVal(inEl, '山有木兮木有枝，心悦君兮君不知。');
+    doIt('enc');
+  });
+})();
+</script>
+<script async src="../js/vendor/abracadabra-cn.min.js"></script>
+</body>
+</html>
