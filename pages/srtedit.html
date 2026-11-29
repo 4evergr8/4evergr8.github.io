@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SRT 编辑器 · 工具箱</title>
+<meta name="description" content="在浏览器里编辑 SRT 字幕：拖入文件，逐条改时间和文本，多选后批量删除或整体平移时间，也能新增条目。">
+<meta name="theme-color" content="#fb7299">
+<link rel="stylesheet" href="../css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('toy-theme');
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<div class="topline">
+  <a class="back" href="../index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+    <span>回主页</span>
+  </a>
+</div>
+
+<main class="wrap">
+  <div class="head">
+    <h1>SRT 编辑器</h1>
+    <p>拖入或选择一个 .srt，逐条改时间码和文本；勾选后可以批量删除、整体平移时间，也能新增条目。文件只在本地读写。</p>
+  </div>
+
+  <div id="msg" class="msg"></div>
+
+  <div class="card" id="fileCard">
+    <div class="sub">字幕文件<span class="count" id="fileCount">未选择</span></div>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="选择或拖入 SRT 文件">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/></svg>
+      <span class="big">点击选择 .srt 文件，或把文件拖到这里</span>
+      <span class="small">一次编辑一个文件，解析和导出都在浏览器里完成</span>
+      <input type="file" id="file" accept=".srt,text/plain">
+    </div>
+    <div class="file-bar" id="fileBar" style="display:none;">
+      <span class="field-label">文件名</span>
+      <input id="fname" class="line-input" spellcheck="false" autocomplete="off" aria-label="导出时使用的文件名">
+      <button class="btn" id="repick" type="button">换个文件</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sub">条目<span class="count" id="selCount">共 0 条</span></div>
+
+    <div class="toolbar" style="margin:0 0 10px;">
+      <button class="btn" id="selAll" type="button">全选</button>
+      <button class="btn" id="selInv" type="button">反选</button>
+      <button class="btn" id="selNone" type="button">不选</button>
+      <button class="btn" id="delSel" type="button">删除所选</button>
+      <button class="btn" id="addCue" type="button">新增条目</button>
+    </div>
+
+    <div class="toolbar" style="margin:0 0 14px;">
+      <span class="field-label">整体偏移（秒，可负）</span>
+      <input id="shift" class="set-input" type="number" step="0.1" value="0" aria-label="偏移秒数">
+      <button class="btn" id="shiftSel" type="button">偏移所选</button>
+      <button class="btn" id="shiftAll" type="button">偏移全部</button>
+      <span class="spacer"></span>
+      <button class="btn primary" id="save" type="button">下载 SRT</button>
+    </div>
+
+    <div class="cue-list" id="list"></div>
+    <div class="empty" id="empty">还没有条目。先载入一个 .srt，或者点「新增条目」从空白开始。</div>
+  </div>
+
+  <section class="info">
+    <h3>说明</h3>
+    <ul>
+      <li>时间码直接改文本框，<code>00:00:01,000</code> 这种写法；也认 <code>00:00:01.000</code> 和 <code>0:01,000</code>，改完按回车或点空白处生效。</li>
+      <li><b>全选 / 反选 / 不选</b>只影响勾选状态；勾中的条目会被高亮，删除和偏移都以勾选为准。</li>
+      <li><b>整体偏移</b>填秒数，正数推后、负数提前，可以带小数（比如 <code>0.5</code>）。撞到 0 秒会停住，条目时长不变。</li>
+      <li><b>新增条目</b>接在最后一条结束时间上，默认 2 秒，加完光标直接落在文本框里。</li>
+      <li>导出按当前列表顺序重新编号，文件名用上面那个输入框，没写 <code>.srt</code> 会自动补上。</li>
+      <li>文件按 UTF-8 读取，失败时退回 GBK；换行、序号缺失、条目之间没空行的 SRT 也能解析。</li>
+    </ul>
+  </section>
+</main>
+
+<script src="../js/common.js"></script>
+<script src="../js/srtedit.js"></script>
+</body>
+</html>
