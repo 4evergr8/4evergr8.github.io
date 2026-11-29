@@ -789,3 +789,119 @@ textarea.editor:focus { box-shadow: inset 0 0 0 2px var(--accent-soft); }
   .res-head .btn { flex: 1; justify-content: center; min-height: 40px; }
   .res-body { padding: 10px 12px; }
 }
+
+/* ===========================================================
+   SRT 编辑器
+   =========================================================== */
+
+.file-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.file-bar .line-input { flex: 1 1 240px; min-width: 0; }
+.file-bar .count { font-size: 12px; color: var(--faint); }
+
+/* 拖文件经过整张卡片时也给个反馈 */
+.card.over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.cue-list { display: flex; flex-direction: column; gap: 8px; }
+
+.cue {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  transition: border-color .15s, background .15s;
+}
+.cue.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.cue-pick { padding-top: 3px; }
+.cue-pick input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.cue-no {
+  min-width: 26px;
+  padding-top: 3px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--faint);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cue-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cue-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.t-in {
+  width: 108px;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color .15s;
+}
+.t-in:focus { border-color: var(--accent); }
+.t-in.bad { border-color: var(--err); color: var(--err); }
+.cue-arrow { font-size: 12px; color: var(--faint); }
+.cue-dur { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.cue-dur.err { color: var(--err); }
+
+textarea.cue-text {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: none;
+  outline: none;
+  overflow: hidden;
+  transition: border-color .15s, background .15s;
+}
+textarea.cue-text:hover { border-color: var(--border); }
+textarea.cue-text:focus { border-color: var(--accent); background: var(--panel); }
+
+@media (max-width: 720px) {
+  .cue { padding: 8px 10px; gap: 8px; }
+  .cue-no { display: none; }
+  .cue-time .t-in { flex: 1 1 0; width: auto; font-size: 16px; padding: 6px 8px; }
+  .cue-dur { flex-basis: 100%; }
+  textarea.cue-text { font-size: 16px; }
+}
