@@ -16,6 +16,7 @@
 | 佛曰 | `pages/foyue.html` | 与佛论禅 V1「佛曰：……」的加密与解密 | 否 |
 | 文言文加解密 | `pages/wenyan.html` | 魔曰 Abracadabra，把文字加密成文言文，密文与官网互通 | 首次需下载 4.8 MB 引擎 |
 | 字幕转换 | `pages/subtitle.html` | LRC / SRT / VTT 互转，支持多文件批量 | 否 |
+| SRT 编辑器 | `pages/srtedit.html` | 拖入 .srt 逐条改时间与文本，多选批量删除 / 平移 | 否 |
 | 浏览器 OCR | `pages/ocr.html` | tesseract.js 本地识别中英日文字 | 首次需下载模型 |
 | 反向图片搜索 | `pages/image.html` | 传图床拿外链，一键跳到 12 个搜图站 | 是 |
 | IP 信息查询 | `pages/ip.html` | 公网出口、归属地、运营商 + WebRTC 泄漏检测 | 是 |
@@ -31,6 +32,7 @@
 │   ├── foyue.html
 │   ├── wenyan.html
 │   ├── subtitle.html
+│   ├── srtedit.html
 │   ├── ocr.html
 │   ├── image.html
 │   └── ip.html
@@ -45,6 +47,7 @@
     ├── wenyan.js       魔曰 Abracadabra 的薄封装
     ├── aes.js          纯 JS 的 AES-256-CBC，仅供佛曰使用
     ├── subtitle.js     字幕解析 / 生成
+    ├── srtedit.js      SRT 编辑器的解析、渲染与批量操作
     ├── ocr.js
     ├── image.js
     ├── ip.js
@@ -84,6 +87,8 @@ python -m http.server 8000
 - 原 LRC **不带空行** → 用下一行的起始时间推断，最后一行按 3 秒计，结果里会给出提示。
 
 反过来转成 LRC 时，默认在每条的结束时间点写一行空的时间戳，播放器才知道何时收起上一行；不需要可以关掉。文件按 UTF-8 读取，解码失败自动退回 GBK。
+
+**SRT 编辑器** — 只处理 SRT，解析结果是一维数组 `[{ start, end, text, sel }]`，编辑时直接改模型、导出时按当前顺序重新编号，所以删掉中间几条不会留下断号。解析对格式比较宽容：缺序号、条目之间没空行、用 `00:00:01.000` 点号分隔、CRLF 换行都能读。偏移是整条平移（起止同时加减），撞到 0 秒就停住、时长不变；列表顺序即导出顺序，不会自动按时间重排。
 
 **OCR** — tesseract.js v5，识别在浏览器本地完成，图片不出本机。首次使用要从 jsDelivr 下载识别模型（中文约 20 MB），之后被浏览器缓存，可离线使用。语言可切中英 / 中日英 / 英文 / 繁中。
 
