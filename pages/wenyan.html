@@ -62,11 +62,11 @@
   <section class="info">
     <h3>说明</h3>
     <ul>
-      <li>算法来自开源项目 <b>魔曰 Abracadabra</b>（<a href="https://github.com/SheepChef/Abracadabra" target="_blank" rel="noopener">SheepChef/Abracadabra</a>），本页内嵌的是它的浏览器构建 v3.8.0，与官网 <a href="https://abra.js.org/" target="_blank" rel="noopener">abra.js.org</a> 同版本，两边生成的密文可以互相解开。</li>
+      <li>算法来自开源项目 <b>魔曰 Abracadabra</b>（<a href="https://github.com/SheepChef/Abracadabra" target="_blank" rel="noopener">SheepChef/Abracadabra</a>），本页从 jsDelivr 加载它的浏览器构建 v3.8.0，与官网 <a href="https://abra.js.org/" target="_blank" rel="noopener">abra.js.org</a> 同版本，两边生成的密文可以互相解开。</li>
       <li>流程：明文 → Unishox2 压缩 → AES-256 加密 → 按文言句式模板铺开。同一段文字每次加密得到的句子都不一样，但都能解回原文。</li>
       <li><b>密钥</b>默认 <code>ABRACADABRA</code>，与官网默认值一致；解密必须用加密时那把密钥，填错会直接报错。</li>
       <li>解密时会忽略密文里的标点、空格和换行，整段粘进来即可；「稀释」「骈文」「高级加密」等选项本页没有开放，用的是默认配置。</li>
-      <li>引擎文件约 4.8 MB，第一次打开本页要下载一次，之后走浏览器缓存，断网也能继续用。</li>
+      <li>引擎约 4.8 MB，通过 jsDelivr 从 npm 加载（版本锁定 3.8.0），第一次打开本页需要联网下载一次，之后走浏览器缓存；清过缓存又断网时用不了。</li>
       <li>用默认密钥加密只算遮挡视线——密钥是公开的，要真正保密请换成自己的密钥。</li>
     </ul>
   </section>
@@ -122,6 +122,18 @@
   });
 })();
 </script>
-<script async src="../js/vendor/abracadabra-cn.min.js"></script>
+<script type="module">
+// 引擎从 jsDelivr 加载（v3.8.0，与官网同版本）。用 ESM 构建是因为 jsDelivr 把 .cjs 返回成
+// application/node，浏览器会以 MIME 类型不对为由拒绝执行。
+window.__abraState = 'loading';
+import('https://cdn.jsdelivr.net/npm/abracadabra-cn@3.8.0/dist/abracadabra-cn.js')
+  .then(function (m) {
+    window['abracadabra-cn'] = { Abracadabra: m.Abracadabra };
+    window.__abraState = 'ready';
+  })
+  .catch(function () {
+    window.__abraState = 'failed';
+  });
+</script>
 </body>
 </html>
