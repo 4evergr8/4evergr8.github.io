@@ -14,6 +14,7 @@
 | 兽音译者 | `pages/beast.html` | 把文字变成「嗷呜啊~」，也能还原回来 | 否 |
 | Base64 | `pages/base64.html` | UTF-8 安全的编解码，标准 / URL 安全两种字母表 | 否 |
 | 佛曰 | `pages/foyue.html` | 与佛论禅 V1「佛曰：……」的加密与解密 | 否 |
+| 文言文加解密 | `pages/wenyan.html` | 魔曰 Abracadabra，把文字加密成文言文，密文与官网互通 | 首次需下载 4.8 MB 引擎 |
 | 字幕转换 | `pages/subtitle.html` | LRC / SRT / VTT 互转，支持多文件批量 | 否 |
 | 浏览器 OCR | `pages/ocr.html` | tesseract.js 本地识别中英日文字 | 首次需下载模型 |
 | 反向图片搜索 | `pages/image.html` | 传图床拿外链，一键跳到 12 个搜图站 | 是 |
@@ -28,6 +29,7 @@
 │   ├── beast.html
 │   ├── base64.html
 │   ├── foyue.html
+│   ├── wenyan.html
 │   ├── subtitle.html
 │   ├── ocr.html
 │   ├── image.html
@@ -40,11 +42,15 @@
     ├── beast.js
     ├── base64.js
     ├── foyue.js
+    ├── wenyan.js       魔曰 Abracadabra 的薄封装
     ├── aes.js          纯 JS 的 AES-256-CBC，仅供佛曰使用
     ├── subtitle.js     字幕解析 / 生成
     ├── ocr.js
     ├── image.js
-    └── ip.js
+    ├── ip.js
+    └── vendor/
+        ├── abracadabra-cn.min.js      魔曰 Abracadabra v3.8.0 浏览器构建（AIPL-1.2）
+        └── abracadabra-cn.LICENSE.md  上者的许可证全文
 ```
 
 子页面顶部只有一个「回主页」按钮，工具之间不互相跳转，统一从首页进。主题开关放在首页右上角，选择存在 localStorage 里。
@@ -67,6 +73,8 @@ python -m http.server 8000
 **兽音** — 每个字符转 4 位十六进制，按位置递增的偏移量映射到密钥中两位字符的组合。密钥是 4 个互不相同的字符（默认 `嗷呜啊~`），密文固定为 `key[3] key[1] key[0]` + 正文 + `key[2]`，因此密钥填错时可以从密文反推。只能处理 BMP 内的字符（U+0000–U+FFFF），emoji 会丢失信息。
 
 **佛曰** — 明文 → UTF-16LE 字节 → PKCS#7 补位 → AES-256-CBC（固定密钥）→ 逐字节映射成咒字。因为字节 ≥ 128 时会插入转义字，同一段明文每次加密结果都可能不同。仅支持 V1；V2「如是我闻」额外套了一层 7z(LZMA)，浏览器端没有合适的实现，粘贴进来会给出提示。
+
+**文言文** — 直接内嵌开源项目 [魔曰 Abracadabra](https://github.com/SheepChef/Abracadabra) 的浏览器构建 v3.8.0（`js/vendor/abracadabra-cn.min.js`，AIPL-1.2），`js/wenyan.js` 只做一层封装，没有改动算法。明文经 Unishox2 压缩、AES-256 加密后，按文言句式模板铺开成文，所以同一段文字每次加密出来的句子都不同。默认密钥 `ABRACADABRA` 与官网一致，两边密文可以互解。引擎用 `async` 加载，未就绪时点按钮会提示等待；「稀释」「骈文」「高级加密」等选项没有开放，走默认配置。
 
 **Base64** — 编码前先做 UTF-8 编码，中文和 emoji 都不会乱码。解码时自动忽略换行空格，标准与 URL 安全字母表都能识别，不用手动切换。
 
