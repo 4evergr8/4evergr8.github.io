@@ -620,18 +620,38 @@ textarea.editor:focus { box-shadow: inset 0 0 0 2px var(--accent-soft); }
 }
 .ip-chip.is-public { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); color: var(--accent); }
 
-/* ---------------- 引擎按钮网格 ---------------- */
-.engines {
+/* ---------------- 引擎按钮网格（按分类分组） ---------------- */
+.engines { display: flex; flex-direction: column; gap: 20px; }
+.engine-group + .engine-group { padding-top: 18px; border-top: 1px solid var(--border); }
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--dim);
+}
+.group-title::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.engine-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
   gap: 10px;
 }
 .engine {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   justify-content: center;
-  gap: 6px;
-  padding: 11px 12px;
+  gap: 4px;
+  min-height: 58px;
+  padding: 10px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background: var(--panel);
@@ -645,7 +665,10 @@ textarea.editor:focus { box-shadow: inset 0 0 0 2px var(--accent-soft); }
 }
 .engine:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .engine:active { transform: scale(.97); }
-.engine .go { font-size: 11px; color: var(--faint); }
+.engine-top { display: flex; align-items: center; gap: 6px; }
+.engine .name { font-weight: 650; }
+.engine .desc { font-size: 11px; font-weight: 400; color: var(--faint); line-height: 1.4; }
+.engine .go { margin-left: auto; font-size: 11px; color: var(--faint); }
 
 .empty {
   padding: 22px;
@@ -672,8 +695,11 @@ textarea.editor:focus { box-shadow: inset 0 0 0 2px var(--accent-soft); }
   .kv { grid-template-columns: 74px minmax(0, 1fr); gap: 8px 10px; }
   .kv dt { font-size: 12.5px; }
   .kv dd { font-size: 13px; }
-  .engines { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .engine { min-height: 44px; padding: 10px; font-size: 13px; }
+  .engines { gap: 16px; }
+  .engine-group + .engine-group { padding-top: 14px; }
+  .engine-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .engine { min-height: 52px; padding: 9px 10px; font-size: 13px; }
+  .engine .desc { font-size: 10.5px; }
   .line-input { font-size: 16px; padding: 11px 14px; } /* >=16px 防 iOS 缩放 */
 }
 
