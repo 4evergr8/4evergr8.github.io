@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AV / BV 互转 · 工具箱</title>
-<meta name="theme-color" content="#fb7299">
-<link rel="stylesheet" href="../css/style.css">
+<meta name="theme-color" content="#f0eefb">
 <script>
   (function () {
     try {
@@ -17,45 +16,675 @@
     } catch (e) {}
   })();
 </script>
+<style>
+:root {
+  --bg: #f0eefb;
+  --paper: #ffffff;
+  --ink: #1c1836;
+  --ink-soft: rgba(28, 24, 54, 0.74);
+  --shadow-ink: #1c1836;
+  --tile-shadow: rgba(28, 24, 54, 0.16);
+  --pink-tile: #ffd1e0;
+  --blue-tile: #cbe8ff;
+  --butter: #ffe58a;
+  --mint: #c5f1da;
+  --lilac: #e3d8ff;
+  --accent: #ff5c93;
+  --font: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, monospace;
+}
+[data-theme="dark"] {
+  --bg: #16132b;
+  --paper: #221e3e;
+  --ink: #f6f3ff;
+  --ink-soft: rgba(246, 243, 255, 0.74);
+  --tile-shadow: rgba(0, 0, 0, 0.42);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .25s ease, color .25s ease;
+}
+body::before, body::after {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+body::before {
+  width: 620px;
+  height: 620px;
+  top: -210px;
+  right: -150px;
+  background: radial-gradient(circle, rgba(255, 92, 147, 0.22), rgba(255, 92, 147, 0) 68%);
+  animation: driftA 22s ease-in-out infinite alternate;
+}
+body::after {
+  width: 700px;
+  height: 700px;
+  bottom: -270px;
+  left: -190px;
+  background: radial-gradient(circle, rgba(92, 140, 255, 0.2), rgba(92, 140, 255, 0) 68%);
+  animation: driftB 26s ease-in-out infinite alternate;
+}
+[data-theme="dark"] body::before { background: radial-gradient(circle, rgba(255, 92, 147, 0.17), rgba(255, 92, 147, 0) 68%); }
+[data-theme="dark"] body::after { background: radial-gradient(circle, rgba(92, 140, 255, 0.17), rgba(92, 140, 255, 0) 68%); }
+
+button { touch-action: manipulation; font-family: inherit; }
+button:focus-visible, a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 20px 24px 72px;
+}
+
+/* ---------- 顶部 ---------- */
+.topline {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px 9px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-decoration: none;
+  animation: popIn .5s cubic-bezier(.2, .9, .3, 1.3) .12s backwards;
+  transition: transform .14s ease, box-shadow .14s ease, background-color .25s ease, border-color .25s ease;
+}
+.back svg { width: 17px; height: 17px; transition: transform .2s ease; }
+.back:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.back:hover svg { transform: translateX(-3px); }
+.back:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+/* ---------- 首屏 ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
+  align-items: center;
+  gap: 24px 36px;
+  margin: 16px 0 32px;
+}
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.badge-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.hero h1 {
+  position: relative;
+  margin: 0;
+  font-size: clamp(60px, 10vw, 128px);
+  font-weight: 900;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.hero h1 .ch {
+  display: inline-block;
+  animation: chDrop .62s cubic-bezier(.2, .85, .3, 1.18) backwards;
+}
+.hero h1 .ch:nth-child(1) { animation-delay: .04s; }
+.hero h1 .ch:nth-child(2) { animation-delay: .1s; }
+.hero h1 .ch:nth-child(3) { animation-delay: .16s; }
+.hero h1 .ch:nth-child(4) { animation-delay: .22s; }
+.hero h1 .ch:nth-child(5) { animation-delay: .28s; }
+
+.sticker-wrap {
+  position: relative;
+  display: inline-block;
+  animation: stickerIn .6s cubic-bezier(.2, .9, .3, 1.35) .38s backwards;
+}
+.sticker {
+  display: inline-block;
+  padding: 8px 15px;
+  border-radius: 14px;
+  border: 2px solid #1c1836;
+  background: var(--butter);
+  color: #1c1836;
+  box-shadow: 3px 3px 0 #1c1836;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+  animation: stickerSway 5s ease-in-out 1.2s infinite alternate;
+}
+
+.burst {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: burstPop .55s cubic-bezier(.2, .9, .3, 1.4) .62s backwards;
+}
+.burst-star {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  animation: spinSlow 14s linear infinite;
+}
+.burst-core {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid #1c1836;
+  background: #fff7d6;
+  color: #1c1836;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.lead {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+  animation: fadeUp .55s cubic-bezier(.2, .8, .3, 1) .42s backwards;
+}
+
+/* ---------- 消息条 ---------- */
+.msg {
+  display: none;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  border: 2px solid #1c1836;
+  color: #1c1836;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  box-shadow: 3px 3px 0 #1c1836;
+}
+.msg::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: #d63c5c;
+  transform: rotate(8deg);
+}
+.msg.show { display: flex; animation: msgIn .34s cubic-bezier(.2, .8, .3, 1); }
+.msg.err { background: #ffd5cf; }
+.msg.ok { background: var(--mint); }
+.msg.ok::before { background: #16a36a; }
+
+/* ---------- 便当工作台 ---------- */
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr);
+  align-items: stretch;
+}
+.b-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px 20px 18px;
+  border-radius: 26px;
+  color: #1c1836;
+  box-shadow: 0 5px 0 var(--tile-shadow);
+  animation: tileIn .6s cubic-bezier(.2, .85, .3, 1.12) var(--d, .48s) backwards;
+  transition: transform .22s cubic-bezier(.2, .8, .3, 1), box-shadow .22s ease;
+}
+.p-in { --d: .48s; --in-rot: -2deg; background: var(--pink-tile); }
+.p-out { --d: .56s; --in-rot: 2deg; background: var(--blue-tile); }
+
+@media (hover: hover) {
+  .b-pane:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--tile-shadow); }
+}
+
+.b-head {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 14px;
+}
+.ico {
+  width: 50px;
+  height: 50px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.62);
+  color: #1c1836;
+  transition: transform .24s cubic-bezier(.2, .9, .3, 1.35), background-color .2s ease;
+}
+.ico svg { width: 26px; height: 26px; overflow: visible; }
+.b-pane:hover .ico { transform: scale(1.06) rotate(-5deg); background: rgba(255, 255, 255, 0.88); }
+.b-pane:hover .ico .p1 { animation: nudgeL .65s ease-in-out infinite alternate; }
+.b-pane:hover .ico .p2 { animation: nudgeR .65s ease-in-out infinite alternate; }
+
+.head-txt { display: flex; flex-direction: column; gap: 1px; }
+.head-txt strong { font-size: 22px; font-weight: 900; line-height: 1.2; letter-spacing: -0.01em; }
+.head-txt small { font-size: 12px; font-weight: 700; color: rgba(28, 24, 54, 0.64); }
+
+.count {
+  margin-left: auto;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.68);
+  color: #1c1836;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+textarea.editor {
+  display: block;
+  width: 100%;
+  min-height: 216px;
+  max-height: 54vh;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.78);
+  color: #1c1836;
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.75;
+  resize: none;
+  overflow-y: auto;
+  outline: none;
+  word-break: break-all;
+  tab-size: 2;
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+textarea.editor::placeholder { color: rgba(28, 24, 54, 0.42); }
+textarea.editor:focus {
+  background: #ffffff;
+  border-color: #1c1836;
+  box-shadow: 3px 3px 0 #1c1836;
+}
+
+/* 中间交换圆钮 */
+.bridge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 3;
+}
+.swap-puck {
+  --rot: 0deg;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #1c1836;
+  background: var(--butter);
+  color: #1c1836;
+  box-shadow: 4px 4px 0 #1c1836;
+  cursor: pointer;
+  animation: puckIn .55s cubic-bezier(.2, .9, .3, 1.35) .66s backwards;
+  transition: transform .15s ease, box-shadow .15s ease, background-color .2s ease;
+}
+.swap-puck svg {
+  width: 28px;
+  height: 28px;
+  transform: rotate(var(--rot));
+  transition: transform .32s cubic-bezier(.2, .8, .3, 1.25);
+}
+@media (hover: hover) {
+  .swap-puck:hover { background: #ffd95c; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #1c1836; }
+  .swap-puck:hover svg { transform: rotate(calc(var(--rot) + 180deg)); }
+}
+.swap-puck:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #1c1836; }
+
+/* ---------- 糖果按钮 ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 0;
+  animation: fadeUp .55s cubic-bezier(.2, .8, .3, 1) .72s backwards;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 2px solid #1c1836;
+  background: var(--paper);
+  color: #1c1836;
+  box-shadow: 3px 3px 0 #1c1836;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.4;
+  cursor: pointer;
+  user-select: none;
+  transition: transform .14s ease, box-shadow .14s ease, background-color .18s ease;
+}
+.btn.primary {
+  background: var(--butter);
+  padding: 11px 30px;
+  font-size: 16px;
+  font-weight: 900;
+}
+.btn.mint { background: var(--mint); }
+.btn.lilac { background: var(--lilac); }
+.btn.ghost { background: var(--paper); color: var(--ink); border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #1c1836; }
+.btn.ghost:hover { box-shadow: 4px 4px 0 var(--ink); }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #1c1836; }
+.btn.ghost:active { box-shadow: 1px 1px 0 var(--ink); }
+
+/* ---------- 说明 ---------- */
+.notes {
+  margin-top: 36px;
+  padding: 26px 28px 24px;
+  border-radius: 26px;
+  background: var(--paper);
+  animation: fadeUp .6s cubic-bezier(.2, .8, .3, 1) .8s backwards;
+  transition: background-color .25s ease;
+}
+.notes h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.notes h2::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--accent);
+  transform: rotate(8deg);
+}
+.notes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2;
+  column-gap: 36px;
+}
+.notes li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 9px;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  break-inside: avoid;
+  text-wrap: pretty;
+}
+.notes li:last-child { margin-bottom: 0; }
+.notes li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.66em;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: #ff5c93;
+}
+.notes li:nth-child(5n+2)::before { background: #f0b400; }
+.notes li:nth-child(5n+3)::before { background: #3d9be8; }
+.notes li:nth-child(5n+4)::before { background: #24a56f; }
+.notes li code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 209, 224, 0.55);
+  color: #1c1836;
+}
+[data-theme="dark"] .notes li code { background: rgba(255, 209, 224, 0.18); color: var(--ink); }
+
+/* ---------- Toast ---------- */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 34px;
+  transform: translate(-50%, 20px);
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 2px solid #1c1836;
+  background: var(--butter);
+  color: #1c1836;
+  font-size: 14px;
+  font-weight: 800;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  z-index: 999;
+  box-shadow: 3px 3px 0 #1c1836;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(28, 24, 54, 0.22); border-radius: 8px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- 动效关键帧 ---------- */
+@keyframes chDrop {
+  0% { opacity: 0; transform: translateY(-34px) rotate(-10deg) scale(.9); }
+  65% { opacity: 1; transform: translateY(5px) rotate(2deg) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+}
+@keyframes stickerIn {
+  from { opacity: 0; transform: scale(.3) rotate(-22deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes stickerSway {
+  from { transform: rotate(-3deg) translateY(0); }
+  to { transform: rotate(1.5deg) translateY(-3px); }
+}
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+@keyframes burstPop {
+  from { opacity: 0; scale: .2; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(.5) rotate(-45deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes tileIn {
+  from { opacity: 0; transform: translateY(28px) rotate(var(--in-rot)) scale(.97); }
+  to { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+}
+@keyframes puckIn {
+  from { opacity: 0; scale: .3; rotate: -90deg; }
+  to { opacity: 1; scale: 1; rotate: 0deg; }
+}
+@keyframes msgIn {
+  0% { opacity: 0; transform: translateX(0); }
+  30% { opacity: 1; transform: translateX(-5px); }
+  55% { transform: translateX(4px); }
+  80% { transform: translateX(-2px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes nudgeL { to { transform: translateX(-3px); } }
+@keyframes nudgeR { to { transform: translateX(3px); } }
+@keyframes driftA {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-110px, 90px, 0) scale(1.14); }
+}
+@keyframes driftB {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(120px, -80px, 0) scale(1.1); }
+}
+
+/* ---------- 平板与手机 ---------- */
+@media (max-width: 999px) {
+  .hero { grid-template-columns: 1fr; gap: 16px; margin: 8px 0 26px; }
+  .hero h1 { font-size: clamp(58px, 14vw, 100px); }
+  .lead { max-width: 40em; margin: 0; font-size: 14.5px; }
+}
+
+@media (max-width: 860px) {
+  .bench { grid-template-columns: 1fr; }
+  .bridge { height: 64px; margin: -30px 0; }
+  .swap-puck { --rot: 90deg; }
+}
+
+@media (max-width: 640px) {
+  .page { padding: 12px 16px 48px; }
+  .topline { min-height: 42px; }
+  .back { min-height: 42px; padding: 8px 16px 8px 12px; font-size: 13.5px; }
+  .hero { margin: 4px 0 20px; gap: 12px; }
+  .hero h1 { font-size: clamp(52px, 17.5vw, 76px); }
+  .hero-title { gap: 12px; }
+  .badge-row { gap: 12px; }
+  .burst { width: 48px; height: 48px; }
+  .burst-core { width: 27px; height: 27px; font-size: 9.5px; border-width: 1.5px; }
+  .sticker { padding: 6px 12px; font-size: 12.5px; box-shadow: 2px 2px 0 #1c1836; }
+  .lead { font-size: 13.5px; line-height: 1.75; }
+
+  .b-pane { padding: 16px 15px 15px; border-radius: 22px; }
+  .b-head { gap: 11px; margin-bottom: 12px; }
+  .ico { width: 42px; height: 42px; border-radius: 13px; }
+  .ico svg { width: 22px; height: 22px; }
+  .head-txt strong { font-size: 19px; }
+  .head-txt small { font-size: 11.5px; }
+
+  /* 输入框字号 >=16px 防止 iOS 聚焦缩放 */
+  textarea.editor { min-height: 132px; max-height: 38vh; padding: 13px 14px; font-size: 16px; border-radius: 15px; }
+
+  .toolbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .btn, .btn.primary { width: 100%; min-height: 48px; padding: 11px 12px; font-size: 14.5px; }
+
+  .notes { margin-top: 26px; padding: 20px 18px 18px; border-radius: 22px; }
+  .notes h2 { font-size: 18px; margin-bottom: 10px; }
+  .notes ul { columns: 1; }
+  .notes li { font-size: 12.8px; }
+  #toast { bottom: calc(26px + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}
+</style>
 </head>
-<body>
+<body class="page-avbv">
 
-<div class="topline">
-  <a class="back" href="../index.html">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
-    <span>回主页</span>
-  </a>
-</div>
-
-<main class="wrap">
-  <div class="head">
-    <h1>AV / BV 互转</h1>
-    <p>输入 av 号得到 BV 号，输入 BV 号得到 av 号，自动识别方向。每行一个，可批量。</p>
+<div class="page">
+  <div class="topline">
+    <a class="back" href="../index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+      <span>回主页</span>
+    </a>
   </div>
 
-  <div id="msg" class="msg"></div>
+  <header class="hero">
+    <div class="hero-title">
+      <h1><span class="ch">A</span><span class="ch">V</span><span class="ch">/</span><span class="ch">B</span><span class="ch">V</span></h1>
+      <div class="badge-row">
+        <span class="sticker-wrap"><span class="sticker">互转 · 每行一个可批量</span></span>
+        <span class="burst" aria-hidden="true"><svg class="burst-star" viewBox="0 0 100 100"><polygon points="50.0,2.0 59.6,14.3 74.0,8.4 76.2,23.8 91.6,26.0 85.7,40.4 98.0,50.0 85.7,59.6 91.6,74.0 76.2,76.2 74.0,91.6 59.6,85.7 50.0,98.0 40.4,85.7 26.0,91.6 23.8,76.2 8.4,74.0 14.3,59.6 2.0,50.0 14.3,40.4 8.4,26.0 23.8,23.8 26.0,8.4 40.4,14.3" fill="#ff5c93" stroke="#1c1836" stroke-width="2.5" stroke-linejoin="round"/></svg><span class="burst-core">离线</span></span>
+      </div>
+    </div>
+    <p class="lead">输入 av 号得到 BV 号，输入 BV 号得到 av 号，方向自动识别。换算全在浏览器里完成，不上传任何数据。</p>
+  </header>
 
-  <div class="io">
-    <div class="pane">
-      <div class="pane-head"><span class="title">输入</span><span class="count" id="in-count">0 字</span></div>
+  <div id="msg" class="msg" role="status" aria-live="polite"></div>
+
+  <main class="bench">
+    <section class="b-pane p-in">
+      <div class="b-head">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="p1" d="M7 8H3m0 0 3.2-3.2M3 8l3.2 3.2"/><path class="p2" d="M17 16h4m0 0-3.2 3.2M21 16l-3.2-3.2"/><path d="M4 12h16"/></svg></span>
+        <span class="head-txt"><strong>输入</strong><small>av 号 或 BV 号</small></span>
+        <span class="count" id="in-count">0 字</span>
+      </div>
       <textarea id="in" class="editor" data-count="in-count" spellcheck="false" placeholder="av170001&#10;或 170001&#10;或 BV17x411w7KC&#10;（每行一个）"></textarea>
+    </section>
+
+    <div class="bridge">
+      <button class="swap-puck" type="button" data-swap="in,out" title="交换输入和输出" aria-label="交换输入和输出">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6.5h13m0 0-3.5-3.5M20 6.5l-3.5 3.5M17 17.5H4m0 0 3.5-3.5M4 17.5l3.5 3.5"/></svg>
+      </button>
     </div>
-    <div class="pane">
-      <div class="pane-head"><span class="title">输出</span><span class="count" id="out-count">0 字</span></div>
+
+    <section class="b-pane p-out">
+      <div class="b-head">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="p1" d="M17 16h4m0 0-3.2 3.2M21 16l-3.2-3.2"/><path class="p2" d="M7 8H3m0 0 3.2-3.2M3 8l3.2 3.2"/><path d="M4 12h16"/></svg></span>
+        <span class="head-txt"><strong>输出</strong><small>自动识别转换方向</small></span>
+        <span class="count" id="out-count">0 字</span>
+      </div>
       <textarea id="out" class="editor" data-count="out-count" spellcheck="false" placeholder="转换结果会出现在这里"></textarea>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <div class="toolbar">
-    <button class="btn primary" id="run">转换</button>
-    <button class="btn" data-copy="out">复制结果</button>
-    <button class="btn" data-swap="in,out">交换</button>
-    <button class="btn" id="demo">填个示例</button>
-    <button class="btn" data-clear="in,out">清空</button>
+    <button class="btn primary" type="button" id="run">转换</button>
+    <button class="btn mint" type="button" data-copy="out">复制结果</button>
+    <button class="btn lilac" type="button" id="demo">填个示例</button>
+    <button class="btn ghost" type="button" data-clear="in,out">清空</button>
   </div>
 
-  <section class="info">
-    <h3>这是什么</h3>
+  <section class="notes">
+    <h2>说明</h2>
     <ul>
       <li>B 站 2020 年 3 月起用 <code>BV</code> 号替代 <code>av</code> 号，两者一一对应，可无损互转。</li>
       <li>算法本质：av 号与固定值异或后，按 58 进制映射到一张乱序字母表，再交换其中两位得到 12 位 BV 号。</li>
@@ -63,7 +692,7 @@
       <li>BV 号大小写敏感，复制时请保持原样。</li>
     </ul>
   </section>
-</main>
+</div>
 
 <script src="../js/common.js"></script>
 <script src="../js/avbv.js"></script>
@@ -101,6 +730,45 @@
   inEl.addEventListener('input', function () {
     clearTimeout(timer);
     timer = setTimeout(function () { run(false); }, 180);
+  });
+})();
+</script>
+<script>
+/* 纯视觉反馈：不触碰转换数据，只给操作加弹簧动画 */
+(function () {
+  var reduceMq = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  function reduced() { return !!(reduceMq && reduceMq.matches); }
+
+  function popPane(sel) {
+    if (reduced() || !Element.prototype.animate) return;
+    var pane = document.querySelector(sel);
+    if (pane) {
+      pane.animate([
+        { scale: '1 1' },
+        { scale: '1.018 0.985' },
+        { scale: '1 1' }
+      ], { duration: 360, easing: 'cubic-bezier(.2, .8, .3, 1.2)' });
+    }
+  }
+
+  document.getElementById('run').addEventListener('click', function () {
+    if (document.getElementById('out').value.trim()) popPane('.p-out');
+  });
+  document.getElementById('demo').addEventListener('click', function () {
+    popPane('.p-in');
+    setTimeout(function () { popPane('.p-out'); }, 90);
+  });
+
+  var puck = document.querySelector('.swap-puck');
+  puck.addEventListener('click', function () {
+    popPane('.p-in');
+    popPane('.p-out');
+    if (reduced() || !puck.animate) return;
+    puck.animate([
+      { rotate: '0deg', scale: '1' },
+      { rotate: '-12deg', scale: '0.9' },
+      { rotate: '0deg', scale: '1' }
+    ], { duration: 320, easing: 'ease-out' });
   });
 })();
 </script>
