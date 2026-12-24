@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>工具箱</title>
 <meta name="description" content="AV/BV 互转、兽音译者、Base64、佛曰加解密，纯前端离线可用的小工具集合。">
-<meta name="theme-color" content="#fb7299">
-<link rel="stylesheet" href="css/style.css">
+<meta name="theme-color" content="#f0eefb">
 <script>
   (function () {
     try {
@@ -18,160 +17,524 @@
     } catch (e) {}
   })();
 </script>
+<style>
+:root {
+  --bg: #f0eefb;
+  --ink: #1c1836;
+  --ink-soft: rgba(28, 24, 54, 0.74);
+  --paper: #ffffff;
+  --shadow: rgba(28, 24, 54, 0.16);
+  --font: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #16132b;
+  --ink: #f6f3ff;
+  --ink-soft: rgba(246, 243, 255, 0.74);
+  --paper: #221e3e;
+  --shadow: rgba(0, 0, 0, 0.42);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(640px 420px at 92% -6%, rgba(255, 92, 147, 0.16), transparent 62%),
+    radial-gradient(720px 480px at -4% 102%, rgba(92, 140, 255, 0.14), transparent 62%),
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .25s ease, color .25s ease;
+}
+[data-theme="dark"] body {
+  background:
+    radial-gradient(640px 420px at 92% -6%, rgba(255, 92, 147, 0.13), transparent 62%),
+    radial-gradient(720px 480px at -4% 102%, rgba(92, 140, 255, 0.12), transparent 62%),
+    var(--bg);
+}
+a { color: inherit; }
+
+.page {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 20px 24px 72px;
+}
+
+/* ---------- 顶部 ---------- */
+.topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 46px;
+}
+.theme-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  transition: transform .14s ease, box-shadow .14s ease, background-color .25s ease, color .25s ease, border-color .25s ease;
+}
+.theme-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.theme-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.theme-btn svg { width: 18px; height: 18px; }
+.theme-btn .i-sun { display: none; }
+[data-theme="dark"] .theme-btn .i-moon { display: none; }
+[data-theme="dark"] .theme-btn .i-sun { display: block; }
+
+/* ---------- 首屏 ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+  align-items: end;
+  gap: 36px;
+  margin: 14px 0 38px;
+}
+.hero-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 22px;
+}
+.hero h1 {
+  margin: 0;
+  font-size: clamp(64px, 10.5vw, 136px);
+  font-weight: 900;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+}
+.sticker {
+  display: inline-block;
+  padding: 8px 15px;
+  border-radius: 14px;
+  border: 2px solid #1c1836;
+  background: #ffe58a;
+  color: #1c1836;
+  box-shadow: 3px 3px 0 #1c1836;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+}
+.lead {
+  margin: 0 0 10px;
+  max-width: 28em;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+/* ---------- 磁贴网格 ---------- */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.tile {
+  --tile-shadow: rgba(28, 24, 54, 0.16);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 182px;
+  padding: 20px 20px 18px;
+  border-radius: 24px;
+  background: var(--tile);
+  color: #1c1836;
+  text-decoration: none;
+  box-shadow: 0 5px 0 var(--tile-shadow);
+  transition: transform .18s cubic-bezier(.2, .8, .3, 1), box-shadow .18s ease;
+  grid-column: span 3;
+}
+[data-theme="dark"] .tile { --tile-shadow: rgba(0, 0, 0, 0.42); }
+.tile:hover { transform: translateY(-4px); box-shadow: 0 9px 0 var(--tile-shadow); }
+.tile:active { transform: translateY(0); box-shadow: 0 3px 0 var(--tile-shadow); }
+.tile:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+.t-avbv { background: #ffd1e0; }
+.t-beast { background: #ffe9a3; }
+.t-base64 { background: #cbe8ff; }
+.t-foyue { background: #e3d8ff; }
+.t-wenyan { background: #c5f1da; }
+.t-subtitle { background: #ffd8bd; }
+.t-srt { background: #d4f2ee; }
+.t-ocr { background: #e6f2b5; }
+.t-image { background: #ffd5cf; }
+.t-ip { background: #c9d5ff; }
+
+.tile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.tile-ico {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.62);
+  color: #1c1836;
+}
+.tile-ico svg { width: 24px; height: 24px; }
+.go {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  color: #1c1836;
+  transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+.go svg { width: 15px; height: 15px; }
+.tile:hover .go { background: #1c1836; color: #fff; transform: rotate(45deg); }
+.tile-body { margin-top: 18px; }
+.tile h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0 0 5px;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.tile p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.62;
+  color: rgba(28, 24, 54, 0.74);
+  text-wrap: pretty;
+}
+.net {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.68);
+  color: #1c1836;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.net::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ff5c93;
+}
+
+/* ---------- 说明 ---------- */
+.notes {
+  margin-top: 40px;
+  padding: 28px 30px 26px;
+  border-radius: 28px;
+  background: var(--paper);
+  transition: background-color .25s ease;
+}
+.notes h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.notes h2::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: #ff5c93;
+  transform: rotate(8deg);
+}
+.notes ul {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2;
+  column-gap: 36px;
+}
+.notes li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 9px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  break-inside: avoid;
+  text-wrap: pretty;
+}
+.notes li:last-child { margin-bottom: 0; }
+.notes li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.66em;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: #ff5c93;
+}
+.notes li:nth-child(5n+2)::before { background: #f0b400; }
+.notes li:nth-child(5n+3)::before { background: #3d9be8; }
+.notes li:nth-child(5n+4)::before { background: #24a56f; }
+.notes li:nth-child(5n+5)::before { background: #7a5cff; }
+
+@media (min-width: 1000px) {
+  .tile.wide {
+    grid-column: span 6;
+    flex-direction: row;
+    align-items: center;
+    gap: 22px;
+    padding: 22px 24px;
+  }
+  .tile.wide .tile-top { flex: none; }
+  .tile.wide .tile-ico {
+    width: 70px;
+    height: 70px;
+    border-radius: 22px;
+  }
+  .tile.wide .tile-ico svg { width: 33px; height: 33px; }
+  .tile.wide .go { position: absolute; top: 18px; right: 18px; }
+  .tile.wide .tile-body { margin-top: 0; padding-right: 32px; }
+  .tile.wide h3 { font-size: 28px; letter-spacing: -0.02em; }
+  .tile.wide p { max-width: none; font-size: 13.5px; text-wrap: pretty; }
+}
+
+@media (max-width: 999px) {
+  .page { padding: 16px 20px 56px; }
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin: 6px 0 28px;
+  }
+  .hero h1 { font-size: clamp(64px, 16vw, 104px); }
+  .lead { max-width: 40em; margin: 0; font-size: 14.5px; line-height: 1.8; }
+  .bento { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+  .tile { grid-column: span 3; }
+
+  .tile.t-avbv, .tile.t-ip {
+    grid-column: span 6;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    padding: 22px 24px;
+  }
+  .tile.t-avbv .tile-top, .tile.t-ip .tile-top { flex: none; }
+  .tile.t-avbv .tile-ico, .tile.t-ip .tile-ico { width: 64px; height: 64px; border-radius: 20px; }
+  .tile.t-avbv .tile-ico svg, .tile.t-ip .tile-ico svg { width: 30px; height: 30px; }
+  .tile.t-avbv .go, .tile.t-ip .go { position: absolute; top: 18px; right: 18px; }
+  .tile.t-avbv .tile-body, .tile.t-ip .tile-body { margin-top: 0; padding-right: 36px; }
+  .tile.t-avbv h3, .tile.t-ip h3 { font-size: 26px; letter-spacing: -0.02em; }
+  .tile.t-avbv p, .tile.t-ip p { max-width: 34ch; font-size: 13.5px; }
+}
+
+@media (max-width: 640px) {
+  .page { padding: 12px 16px 48px; }
+  .topbar { min-height: 40px; }
+  .theme-btn { width: 40px; height: 40px; }
+  .hero { margin: 2px 0 22px; }
+  .hero h1 { font-size: clamp(58px, 18vw, 84px); }
+  .hero-title { gap: 12px 14px; }
+  .sticker {
+    padding: 6px 11px;
+    border-radius: 11px;
+    font-size: 12.5px;
+    box-shadow: 2px 2px 0 #1c1836;
+  }
+  .lead { font-size: 14px; line-height: 1.75; }
+  .bento { gap: 12px; }
+  .tile {
+    min-height: 152px;
+    padding: 15px 14px 14px;
+    border-radius: 20px;
+    box-shadow: 0 4px 0 var(--tile-shadow);
+  }
+  .tile:hover { transform: none; box-shadow: 0 4px 0 var(--tile-shadow); }
+  .tile:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--tile-shadow); }
+  .tile-ico { width: 40px; height: 40px; border-radius: 13px; }
+  .tile-ico svg { width: 21px; height: 21px; }
+  .go { width: 28px; height: 28px; }
+  .go svg { width: 13px; height: 13px; }
+  .tile:hover .go { background: rgba(255, 255, 255, 0.55); color: #1c1836; transform: none; }
+  .tile-body { margin-top: 14px; }
+  .tile h3 { font-size: 18px; gap: 5px 6px; margin-bottom: 4px; }
+  .tile p { font-size: 12.5px; line-height: 1.58; }
+  .net { padding: 2px 7px; font-size: 10.5px; }
+
+  .tile.t-avbv, .tile.t-ip {
+    gap: 14px;
+    padding: 16px 15px;
+    border-radius: 22px;
+    min-height: 0;
+  }
+  .tile.t-avbv .tile-ico, .tile.t-ip .tile-ico { width: 52px; height: 52px; border-radius: 16px; }
+  .tile.t-avbv .tile-ico svg, .tile.t-ip .tile-ico svg { width: 25px; height: 25px; }
+  .tile.t-avbv .go, .tile.t-ip .go { top: 14px; right: 14px; width: 26px; height: 26px; }
+  .tile.t-avbv .tile-body, .tile.t-ip .tile-body { padding-right: 28px; }
+  .tile.t-avbv h3, .tile.t-ip h3 { font-size: 22px; }
+  .tile.t-avbv p, .tile.t-ip p { font-size: 12.5px; }
+
+  .notes {
+    margin-top: 28px;
+    padding: 20px 18px 18px;
+    border-radius: 22px;
+  }
+  .notes h2 { font-size: 18px; margin-bottom: 10px; }
+  .notes ul { columns: 1; }
+  .notes li { font-size: 12.8px; line-height: 1.72; }
+}
+
+@media (max-width: 370px) {
+  .tile h3 { font-size: 17px; }
+  .tile.t-avbv .tile-ico, .tile.t-ip .tile-ico { width: 46px; height: 46px; }
+  .tile.t-avbv h3, .tile.t-ip h3 { font-size: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+</style>
 </head>
 <body>
 
-<div class="topline">
-  <span class="spacer"></span>
-  <button class="icon-btn" data-theme-toggle title="切换夜间模式" aria-label="切换夜间模式">
-    <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-    <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
-  </button>
-</div>
-
-<main class="wrap">
-  <div class="head">
-    <h1>工具箱</h1>
-    <p>几个纯前端的小工具。文字类工具全部在你的浏览器里算完，不上传任何数据，断网也能用；标着「需要联网」的几个会用到外部服务。</p>
+<div class="page">
+  <div class="topbar">
+    <button class="theme-btn" type="button" data-theme-toggle title="切换夜间模式" aria-label="切换夜间模式">
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+    </button>
   </div>
 
-  <div class="grid">
-    <a class="tool" href="pages/avbv.html">
-      <div class="ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
-          <path d="M7 8H3m0 0 3.2-3.2M3 8l3.2 3.2"/><path d="M17 16h4m0 0-3.2 3.2M21 16l-3.2-3.2"/><path d="M4 12h16"/>
-        </svg>
-      </div>
-      <div class="txt">
+  <header class="hero">
+    <div class="hero-title">
+      <h1>工具箱</h1>
+      <span class="sticker">10 件小工具 · 6 件断网可用</span>
+    </div>
+    <p class="lead">几个纯前端的小工具。文字类的都在浏览器里算完，不上传任何数据，断网也能用；标着「需要联网」的会用到外部服务。</p>
+  </header>
+
+  <main class="bento">
+    <a class="tile wide t-avbv" href="pages/avbv.html">
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8H3m0 0 3.2-3.2M3 8l3.2 3.2"/><path d="M17 16h4m0 0-3.2 3.2M21 16l-3.2-3.2"/><path d="M4 12h16"/></svg></span></span>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      <span class="tile-body">
         <h3>AV / BV 互转</h3>
         <p>B 站稿件 av 号与 BV 号互相转换，支持批量。</p>
-      </div>
+      </span>
     </a>
 
-    <a class="tool" href="pages/beast.html">
-      <div class="ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="20" height="20">
-          <path d="M4 10v4M8 6.5v11M12 3.5v17M16 8v8M20 11v2"/>
-        </svg>
-      </div>
-      <div class="txt">
+    <a class="tile t-beast" href="pages/beast.html">
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 6.5v11M12 3.5v17M16 8v8M20 11v2"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-body">
         <h3>兽音译者</h3>
         <p>把文字变成「嗷呜啊~」，也能还原回来。</p>
-      </div>
+      </span>
     </a>
 
-    <a class="tool" href="pages/base64.html">
-      <div class="ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
-          <path d="M8 4H6.5A2.5 2.5 0 0 0 4 6.5v3.2L8.4 11 4 12.3v5.2A2.5 2.5 0 0 0 6.5 20H8"/>
-          <path d="M16 4h1.5A2.5 2.5 0 0 1 20 6.5v3.2L15.6 11 20 12.3v5.2A2.5 2.5 0 0 1 17.5 20H16"/>
-        </svg>
-      </div>
-      <div class="txt">
+    <a class="tile t-base64" href="pages/base64.html">
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H6.5A2.5 2.5 0 0 0 4 6.5v3.2L8.4 11 4 12.3v5.2A2.5 2.5 0 0 0 6.5 20H8"/><path d="M16 4h1.5A2.5 2.5 0 0 1 20 6.5v3.2L15.6 11 20 12.3v5.2A2.5 2.5 0 0 1 17.5 20H16"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-body">
         <h3>Base64</h3>
         <p>UTF-8 安全的编解码，支持标准与 URL 安全字母表。</p>
-      </div>
+      </span>
     </a>
 
-    <a class="tool" href="pages/foyue.html">
-      <div class="ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="20" height="20">
-          <circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/>
-        </svg>
-      </div>
-      <div class="txt">
+    <a class="tile t-foyue" href="pages/foyue.html">
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-body">
         <h3>佛曰</h3>
         <p>与佛论禅 V1「佛曰：……」的加密与解密。</p>
-      </div>
+      </span>
     </a>
 
-    <a class="tool" href="pages/wenyan.html">
-      <div class="ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
-          <path d="M6 3h12a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 18 21H6"/>
-          <path d="M6 3a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 6 21"/>
-          <path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>
-        </svg>
-      </div>
-      <div class="txt">
-        <h3>文言文加解密 <span class="tag-net">需要联网</span></h3>
+    <a class="tile wide t-wenyan" href="pages/wenyan.html">
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 18 21H6"/><path d="M6 3a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 6 21"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg></span></span>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      <span class="tile-body">
+        <h3>文言文加解密 <span class="net">需要联网</span></h3>
         <p>魔曰 Abracadabra：把文字变成一段文言文，也能还原。</p>
-      </div>
+      </span>
     </a>
 
-    <a class="tool" href="pages/subtitle.html">
-      <div class="ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
-          <rect x="3" y="5" width="18" height="14" rx="2.6"/><path d="M7 10h6M7 14h9"/>
-        </svg>
-      </div>
-      <div class="txt">
+    <a class="tile t-subtitle" href="pages/subtitle.html">
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.6"/><path d="M7 10h6M7 14h9"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-body">
         <h3>字幕转换</h3>
         <p>LRC / SRT / VTT 互转，支持多文件批量。</p>
-      </div>
+      </span>
     </a>
 
-    <a class="tool" href="pages/srtedit.html">
-      <div class="ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
-          <path d="M3.5 20.5h17"/>
-          <path d="M15.4 4.6a2.2 2.2 0 0 1 3.1 3.1L9.2 17l-4.4 1.3L6.1 14z"/>
-        </svg>
-      </div>
-      <div class="txt">
+    <a class="tile t-srt" href="pages/srtedit.html">
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="M15.4 4.6a2.2 2.2 0 0 1 3.1 3.1L9.2 17l-4.4 1.3L6.1 14z"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-body">
         <h3>SRT 编辑器</h3>
         <p>逐条改时间码和文本，多选批量删除、整体平移。</p>
-      </div>
+      </span>
     </a>
 
-    <a class="tool" href="pages/ocr.html">
-      <div class="ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
-          <path d="M3 8V5.6A2.6 2.6 0 0 1 5.6 3H8"/><path d="M16 3h2.4A2.6 2.6 0 0 1 21 5.6V8"/><path d="M21 16v2.4A2.6 2.6 0 0 1 18.4 21H16"/><path d="M8 21H5.6A2.6 2.6 0 0 1 3 18.4V16"/><path d="M3.5 12h17"/>
-        </svg>
-      </div>
-      <div class="txt">
-        <h3>浏览器 OCR <span class="tag-net">需要联网</span></h3>
+    <a class="tile t-ocr" href="pages/ocr.html">
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5.6A2.6 2.6 0 0 1 5.6 3H8"/><path d="M16 3h2.4A2.6 2.6 0 0 1 21 5.6V8"/><path d="M21 16v2.4A2.6 2.6 0 0 1 18.4 21H16"/><path d="M8 21H5.6A2.6 2.6 0 0 1 3 18.4V16"/><path d="M3.5 12h17"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-body">
+        <h3>浏览器 OCR <span class="net">需要联网</span></h3>
         <p>中英日文字识别，模型在本地跑，图片不外传。</p>
-      </div>
+      </span>
     </a>
 
-    <a class="tool" href="pages/image.html">
-      <div class="ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
-          <rect x="3" y="4" width="18" height="16" rx="2.6"/><circle cx="10.4" cy="10.4" r="3.3"/><path d="m13.1 13.1 4.3 4.3"/>
-        </svg>
-      </div>
-      <div class="txt">
-        <h3>反向图片搜索 <span class="tag-net">需要联网</span></h3>
+    <a class="tile t-image" href="pages/image.html">
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.6"/><circle cx="10.4" cy="10.4" r="3.3"/><path d="m13.1 13.1 4.3 4.3"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-body">
+        <h3>反向图片搜索 <span class="net">需要联网</span></h3>
         <p>一键跳转 Lens、SauceNAO、ascii2d 等搜图站。</p>
-      </div>
+      </span>
     </a>
 
-    <a class="tool" href="pages/ip.html">
-      <div class="ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
-          <circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.6 2.5 4 5.4 4 8.6s-1.4 6.1-4 8.6c-2.6-2.5-4-5.4-4-8.6S9.4 5.9 12 3.4z"/>
-        </svg>
-      </div>
-      <div class="txt">
-        <h3>IP 信息查询 <span class="tag-net">需要联网</span></h3>
+    <a class="tile t-ip" href="pages/ip.html">
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.6 2.5 4 5.4 4 8.6s-1.4 6.1-4 8.6c-2.6-2.5-4-5.4-4-8.6S9.4 5.9 12 3.4z"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-body">
+        <h3>IP 信息查询 <span class="net">需要联网</span></h3>
         <p>公网出口、归属地、运营商，以及 WebRTC 泄漏检测。</p>
-      </div>
+      </span>
     </a>
-  </div>
+  </main>
 
-  <section class="info">
-    <h3>说明</h3>
+  <section class="notes">
+    <h2>说明</h2>
     <ul>
-      <li>文字类工具（AV/BV、兽音、Base64、佛曰、SRT 编辑）均为纯前端实现，页面加载完成后即可离线使用；文言文额外要从 CDN 取一次引擎。</li>
+      <li>文字与字幕类工具（AV/BV、兽音、Base64、佛曰、字幕转换、SRT 编辑）均为纯前端实现，页面加载完成后即可离线使用；文言文额外要从 CDN 取一次引擎。</li>
       <li>文言文用的是开源项目魔曰 Abracadabra 的浏览器构建，引擎约 4.8 MB，通过 jsDelivr 加载，首次打开该页需联网下载，之后走浏览器缓存。</li>
       <li>OCR、图搜、IP 需要联网：OCR 只在首次下载模型，之后可离线；图搜会把图片传到你指定的图床；IP 查询会向第三方接口发请求。</li>
       <li>输入框会随内容自动增高；右上角按钮可切换夜间模式，偏好会被记住。</li>
       <li>AV/BV 的转换常量已用线上真实数据校验；佛曰仅支持 V1（佛曰），V2（如是我闻）需要 LZMA 解压，暂未实现。</li>
     </ul>
   </section>
-</main>
+</div>
 
 <script src="js/common.js"></script>
 </body>
