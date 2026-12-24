@@ -39,10 +39,7 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(640px 420px at 92% -6%, rgba(255, 92, 147, 0.16), transparent 62%),
-    radial-gradient(720px 480px at -4% 102%, rgba(92, 140, 255, 0.14), transparent 62%),
-    var(--bg);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
   font-size: 15px;
@@ -51,15 +48,49 @@ body {
   -webkit-tap-highlight-color: transparent;
   transition: background-color .25s ease, color .25s ease;
 }
-[data-theme="dark"] body {
-  background:
-    radial-gradient(640px 420px at 92% -6%, rgba(255, 92, 147, 0.13), transparent 62%),
-    radial-gradient(720px 480px at -4% 102%, rgba(92, 140, 255, 0.12), transparent 62%),
-    var(--bg);
+body::before, body::after {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+body::before {
+  width: 640px;
+  height: 640px;
+  top: -220px;
+  right: -160px;
+  background: radial-gradient(circle, rgba(255, 92, 147, 0.22), rgba(255, 92, 147, 0) 68%);
+  animation: driftA 22s ease-in-out infinite alternate;
+}
+body::after {
+  width: 720px;
+  height: 720px;
+  bottom: -280px;
+  left: -200px;
+  background: radial-gradient(circle, rgba(92, 140, 255, 0.2), rgba(92, 140, 255, 0) 68%);
+  animation: driftB 26s ease-in-out infinite alternate;
+}
+[data-theme="dark"] body::before {
+  background: radial-gradient(circle, rgba(255, 92, 147, 0.17), rgba(255, 92, 147, 0) 68%);
+}
+[data-theme="dark"] body::after {
+  background: radial-gradient(circle, rgba(92, 140, 255, 0.17), rgba(92, 140, 255, 0) 68%);
+}
+@keyframes driftA {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-110px, 90px, 0) scale(1.14); }
+}
+@keyframes driftB {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(120px, -80px, 0) scale(1.1); }
 }
 a { color: inherit; }
 
 .page {
+  position: relative;
+  z-index: 1;
   max-width: 1160px;
   margin: 0 auto;
   padding: 20px 24px 72px;
@@ -86,9 +117,10 @@ a { color: inherit; }
   cursor: pointer;
   transition: transform .14s ease, box-shadow .14s ease, background-color .25s ease, color .25s ease, border-color .25s ease;
 }
+.theme-btn { animation: popIn .5s cubic-bezier(.2, .9, .3, 1.3) .15s backwards; }
 .theme-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
-.theme-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
-.theme-btn svg { width: 18px; height: 18px; }
+.theme-btn:active { transform: translate(2px, 2px) rotate(-12deg); box-shadow: 1px 1px 0 var(--ink); }
+.theme-btn svg { width: 18px; height: 18px; animation: iconPop .45s cubic-bezier(.2, .9, .3, 1.3); }
 .theme-btn .i-sun { display: none; }
 [data-theme="dark"] .theme-btn .i-moon { display: none; }
 [data-theme="dark"] .theme-btn .i-sun { display: block; }
@@ -108,11 +140,58 @@ a { color: inherit; }
   gap: 16px 22px;
 }
 .hero h1 {
+  position: relative;
   margin: 0;
   font-size: clamp(64px, 10.5vw, 136px);
   font-weight: 900;
   line-height: 0.94;
   letter-spacing: -0.04em;
+}
+.hero h1 .ch {
+  display: inline-block;
+  animation: chDrop .62s cubic-bezier(.2, .85, .3, 1.18) backwards;
+}
+.hero h1 .ch:nth-child(1) { animation-delay: .04s; }
+.hero h1 .ch:nth-child(2) { animation-delay: .12s; }
+.hero h1 .ch:nth-child(3) { animation-delay: .2s; }
+.sticker-wrap {
+  position: relative;
+  display: inline-block;
+  animation: stickerIn .6s cubic-bezier(.2, .9, .3, 1.35) .34s backwards;
+}
+.burst {
+  position: absolute;
+  top: -.34em;
+  right: -68px;
+  z-index: 2;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: burstPop .55s cubic-bezier(.2, .9, .3, 1.4) .6s backwards;
+}
+.burst-star {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  animation: spinSlow 14s linear infinite;
+}
+.burst-core {
+  position: relative;
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid #1c1836;
+  background: #fff7d6;
+  color: #1c1836;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
 }
 .sticker {
   display: inline-block;
@@ -128,6 +207,7 @@ a { color: inherit; }
   letter-spacing: 0;
   white-space: nowrap;
   transform: rotate(-3deg);
+  animation: stickerSway 5s ease-in-out 1.1s infinite alternate;
 }
 .lead {
   margin: 0 0 10px;
@@ -136,6 +216,7 @@ a { color: inherit; }
   line-height: 1.85;
   color: var(--ink-soft);
   text-wrap: pretty;
+  animation: fadeUp .55s cubic-bezier(.2, .8, .3, 1) .4s backwards;
 }
 
 /* ---------- 磁贴网格 ---------- */
@@ -146,6 +227,8 @@ a { color: inherit; }
 }
 .tile {
   --tile-shadow: rgba(28, 24, 54, 0.16);
+  --tilt: 0deg;
+  --in-rot: 0deg;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -157,13 +240,39 @@ a { color: inherit; }
   color: #1c1836;
   text-decoration: none;
   box-shadow: 0 5px 0 var(--tile-shadow);
-  transition: transform .18s cubic-bezier(.2, .8, .3, 1), box-shadow .18s ease;
+  transition: transform .22s cubic-bezier(.2, .8, .3, 1), box-shadow .22s ease;
   grid-column: span 3;
+  animation:
+    tileIn .58s cubic-bezier(.2, .85, .3, 1.12) calc(.36s + var(--i, 0) * 48ms) backwards,
+    tileFloat var(--f-dur, 5s) ease-in-out var(--f-del, -1s) infinite alternate;
 }
+.bento .tile:nth-child(1) { --i: 0; --tilt: -0.7deg; --in-rot: -3deg; --f-dur: 4.6s; --f-del: -0.4s; }
+.bento .tile:nth-child(2) { --i: 1; --tilt: 0.9deg; --in-rot: 3deg; --f-dur: 5.3s; --f-del: -2.1s; }
+.bento .tile:nth-child(3) { --i: 2; --tilt: -0.9deg; --in-rot: -2.5deg; --f-dur: 5.8s; --f-del: -1.2s; }
+.bento .tile:nth-child(4) { --i: 3; --tilt: 0.8deg; --in-rot: 2.5deg; --f-dur: 4.9s; --f-del: -3.4s; }
+.bento .tile:nth-child(5) { --i: 4; --tilt: 0.5deg; --in-rot: -2deg; --f-dur: 6.1s; --f-del: -2.7s; }
+.bento .tile:nth-child(6) { --i: 5; --tilt: -0.9deg; --in-rot: -2.5deg; --f-dur: 5s; --f-del: -0.9s; }
+.bento .tile:nth-child(7) { --i: 6; --tilt: 0.9deg; --in-rot: 3deg; --f-dur: 5.5s; --f-del: -3.8s; }
+.bento .tile:nth-child(8) { --i: 7; --tilt: -0.8deg; --in-rot: -3deg; --f-dur: 4.7s; --f-del: -1.9s; }
+.bento .tile:nth-child(9) { --i: 8; --tilt: 0.8deg; --in-rot: 2.5deg; --f-dur: 6.3s; --f-del: -4.2s; }
+.bento .tile:nth-child(10) { --i: 9; --tilt: -0.6deg; --in-rot: -2deg; --f-dur: 5.4s; --f-del: -0.3s; }
 [data-theme="dark"] .tile { --tile-shadow: rgba(0, 0, 0, 0.42); }
-.tile:hover { transform: translateY(-4px); box-shadow: 0 9px 0 var(--tile-shadow); }
-.tile:active { transform: translateY(0); box-shadow: 0 3px 0 var(--tile-shadow); }
+.tile:active { transform: translateY(0); box-shadow: 0 3px 0 var(--tile-shadow); transition-duration: .08s; animation-play-state: running, paused; }
 .tile:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+@media (hover: hover) {
+  .tile:hover, .tile:focus-visible {
+    transform: translateY(-5px) rotate(var(--tilt));
+    box-shadow: 0 10px 0 var(--tile-shadow);
+    animation-play-state: running, paused;
+  }
+  .tile:hover .tile-ico, .tile:focus-visible .tile-ico {
+    transform: scale(1.08) rotate(-6deg);
+    background: rgba(255, 255, 255, 0.88);
+  }
+  .tile:hover .go { background: #1c1836; color: #fff; transform: rotate(45deg) scale(1.1); }
+  .tile:active { transform: translateY(0) rotate(0deg); box-shadow: 0 3px 0 var(--tile-shadow); }
+}
 
 .t-avbv { background: #ffd1e0; }
 .t-beast { background: #ffe9a3; }
@@ -189,8 +298,9 @@ a { color: inherit; }
   border-radius: 15px;
   background: rgba(255, 255, 255, 0.62);
   color: #1c1836;
+  transition: transform .24s cubic-bezier(.2, .9, .3, 1.35), background-color .2s ease;
 }
-.tile-ico svg { width: 24px; height: 24px; }
+.tile-ico svg { width: 24px; height: 24px; overflow: visible; }
 .go {
   width: 32px;
   height: 32px;
@@ -199,10 +309,9 @@ a { color: inherit; }
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.55);
   color: #1c1836;
-  transition: background-color .18s ease, color .18s ease, transform .18s ease;
+  transition: background-color .2s ease, color .2s ease, transform .24s cubic-bezier(.2, .8, .3, 1.25);
 }
 .go svg { width: 15px; height: 15px; }
-.tile:hover .go { background: #1c1836; color: #fff; transform: rotate(45deg); }
 .tile-body { margin-top: 18px; }
 .tile h3 {
   display: flex;
@@ -242,6 +351,7 @@ a { color: inherit; }
   height: 5px;
   border-radius: 50%;
   background: #ff5c93;
+  animation: dotPulse 2.4s ease-in-out infinite;
 }
 
 /* ---------- 说明 ---------- */
@@ -251,6 +361,7 @@ a { color: inherit; }
   border-radius: 28px;
   background: var(--paper);
   transition: background-color .25s ease;
+  animation: fadeUp .6s cubic-bezier(.2, .8, .3, 1) .85s backwards;
 }
 .notes h2 {
   display: flex;
@@ -359,6 +470,8 @@ a { color: inherit; }
   .hero { margin: 2px 0 22px; }
   .hero h1 { font-size: clamp(58px, 18vw, 84px); }
   .hero-title { gap: 12px 14px; }
+  .burst { width: 48px; height: 48px; top: -.3em; right: -54px; }
+  .burst-core { width: 27px; height: 27px; font-size: 10px; }
   .sticker {
     padding: 6px 11px;
     border-radius: 11px;
@@ -414,10 +527,115 @@ a { color: inherit; }
   .tile.t-avbv h3, .tile.t-ip h3 { font-size: 20px; }
 }
 
+/* ---------- 动效 ---------- */
+@keyframes chDrop {
+  0% { opacity: 0; transform: translateY(-34px) rotate(-10deg) scale(.9); }
+  65% { opacity: 1; transform: translateY(5px) rotate(2deg) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+}
+@keyframes stickerIn {
+  from { opacity: 0; transform: scale(.3) rotate(-22deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes stickerSway {
+  from { transform: rotate(-3deg) translateY(0); }
+  to { transform: rotate(1.5deg) translateY(-3px); }
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(.5) rotate(-45deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes iconPop {
+  from { opacity: 0; transform: rotate(-100deg) scale(.4); }
+  to { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes tileIn {
+  from { opacity: 0; transform: translateY(30px) rotate(var(--in-rot)) scale(.96); }
+  to { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+}
+@keyframes dotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .45; transform: scale(.78); }
+}
+@keyframes tileFloat {
+  from { translate: 0 -3px; }
+  to { translate: 0 3px; }
+}
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+@keyframes burstPop {
+  from { opacity: 0; scale: .2; }
+  to { opacity: 1; scale: 1; }
+}
+
+/* 悬停时每个图标自己的小动作（仅精确指针设备） */
+@media (hover: hover) {
+  /* AV/BV：双向箭头拉开 */
+  .t-avbv:hover .p1 { animation: nudgeL .65s ease-in-out infinite alternate; }
+  .t-avbv:hover .p2 { animation: nudgeR .65s ease-in-out infinite alternate; }
+  /* 兽音：五根声波柱跳动 */
+  .t-beast .tile-ico .bar { transform-box: fill-box; transform-origin: center; }
+  .t-beast:hover .tile-ico .bar { animation: eq .68s ease-in-out infinite alternate; }
+  .t-beast:hover .tile-ico .bar:nth-of-type(2) { animation-delay: -.52s; }
+  .t-beast:hover .tile-ico .bar:nth-of-type(3) { animation-delay: -.36s; }
+  .t-beast:hover .tile-ico .bar:nth-of-type(4) { animation-delay: -.2s; }
+  .t-beast:hover .tile-ico .bar:nth-of-type(5) { animation-delay: -.6s; }
+  /* Base64：左右括号合拢 */
+  .t-base64:hover .br-l { animation: hugL .7s ease-in-out infinite alternate; }
+  .t-base64:hover .br-r { animation: hugR .7s ease-in-out infinite alternate; }
+  /* 佛曰：外圈扩散、内圈呼吸 */
+  .t-foyue:hover .ring-o { transform-origin: 12px 12px; animation: ringOut 1.2s ease-in-out infinite alternate; }
+  .t-foyue:hover .ring-i { transform-origin: 12px 12px; animation: ringIn 1.2s ease-in-out infinite alternate; }
+  /* 文言文：书页轻翻 */
+  .t-wenyan:hover .tile-ico svg { animation: bookTilt .8s ease-in-out infinite alternate; }
+  /* 字幕：两行字幕滚动 */
+  .t-subtitle:hover .l1 { animation: capScroll .7s ease-in-out infinite alternate; }
+  .t-subtitle:hover .l2 { animation: capScroll .7s ease-in-out -.35s infinite alternate; }
+  /* SRT：铅笔写字 */
+  .t-srt:hover .pencil { transform-origin: 5px 18px; animation: write .5s ease-in-out infinite alternate; }
+  /* OCR：取景框收紧、扫描线往复 */
+  .t-ocr:hover .corners { transform-origin: 12px 12px; animation: cornersIn .8s ease-in-out infinite alternate; }
+  .t-ocr:hover .scan { animation: scanMove .9s ease-in-out infinite alternate; }
+  /* 图搜：放大镜找图 */
+  .t-image:hover .lens { animation: lensSeek 1s ease-in-out infinite alternate; }
+  /* IP：地球经线转动 */
+  .t-ip:hover .meridian { transform-origin: 12px 12px; animation: meridianSpin .9s ease-in-out infinite; }
+}
+
+@keyframes nudgeL { to { transform: translateX(-3px); } }
+@keyframes nudgeR { to { transform: translateX(3px); } }
+@keyframes eq { from { transform: scaleY(.4); } to { transform: scaleY(1.15); } }
+@keyframes hugL { to { transform: translateX(2.5px); } }
+@keyframes hugR { to { transform: translateX(-2.5px); } }
+@keyframes ringOut { to { transform: scale(1.1); } }
+@keyframes ringIn { to { transform: scale(.8); } }
+@keyframes bookTilt { from { transform: rotate(-4deg); } to { transform: rotate(6deg); } }
+@keyframes capScroll { to { transform: translateX(3px); } }
+@keyframes write { from { transform: rotate(-8deg) translate(0, 0); } to { transform: rotate(5deg) translate(-1.2px, 1px); } }
+@keyframes cornersIn { to { transform: scale(.88); } }
+@keyframes scanMove { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+@keyframes lensSeek {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(2px, -1.5px); }
+  100% { transform: translate(-1.5px, 1.5px); }
+}
+@keyframes meridianSpin {
+  0% { transform: scaleX(1); }
+  25% { transform: scaleX(.2); }
+  50% { transform: scaleX(1); }
+  75% { transform: scaleX(.2); }
+  100% { transform: scaleX(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+    animation: none !important;
   }
 }
 </style>
@@ -434,15 +652,15 @@ a { color: inherit; }
 
   <header class="hero">
     <div class="hero-title">
-      <h1>工具箱</h1>
-      <span class="sticker">10 件小工具 · 6 件断网可用</span>
+      <h1><span class="ch">工</span><span class="ch">具</span><span class="ch">箱</span><span class="burst" aria-hidden="true"><svg class="burst-star" viewBox="0 0 100 100"><polygon points="50.0,2.0 59.6,14.3 74.0,8.4 76.2,23.8 91.6,26.0 85.7,40.4 98.0,50.0 85.7,59.6 91.6,74.0 76.2,76.2 74.0,91.6 59.6,85.7 50.0,98.0 40.4,85.7 26.0,91.6 23.8,76.2 8.4,74.0 14.3,59.6 2.0,50.0 14.3,40.4 8.4,26.0 23.8,23.8 26.0,8.4 40.4,14.3" fill="#ff5c93" stroke="#1c1836" stroke-width="2.5" stroke-linejoin="round"/></svg><span class="burst-core">离线</span></span></h1>
+      <span class="sticker-wrap"><span class="sticker">10 件小工具 · 6 件断网可用</span></span>
     </div>
     <p class="lead">几个纯前端的小工具。文字类的都在浏览器里算完，不上传任何数据，断网也能用；标着「需要联网」的会用到外部服务。</p>
   </header>
 
   <main class="bento">
     <a class="tile wide t-avbv" href="pages/avbv.html">
-      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8H3m0 0 3.2-3.2M3 8l3.2 3.2"/><path d="M17 16h4m0 0-3.2 3.2M21 16l-3.2-3.2"/><path d="M4 12h16"/></svg></span></span>
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="p1" d="M7 8H3m0 0 3.2-3.2M3 8l3.2 3.2"/><path class="p2" d="M17 16h4m0 0-3.2 3.2M21 16l-3.2-3.2"/><path d="M4 12h16"/></svg></span></span>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
       <span class="tile-body">
         <h3>AV / BV 互转</h3>
@@ -451,7 +669,7 @@ a { color: inherit; }
     </a>
 
     <a class="tile t-beast" href="pages/beast.html">
-      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 6.5v11M12 3.5v17M16 8v8M20 11v2"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path class="bar" d="M4 10v4"/><path class="bar" d="M8 6.5v11"/><path class="bar" d="M12 3.5v17"/><path class="bar" d="M16 8v8"/><path class="bar" d="M20 11v2"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
       <span class="tile-body">
         <h3>兽音译者</h3>
         <p>把文字变成「嗷呜啊~」，也能还原回来。</p>
@@ -459,7 +677,7 @@ a { color: inherit; }
     </a>
 
     <a class="tile t-base64" href="pages/base64.html">
-      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H6.5A2.5 2.5 0 0 0 4 6.5v3.2L8.4 11 4 12.3v5.2A2.5 2.5 0 0 0 6.5 20H8"/><path d="M16 4h1.5A2.5 2.5 0 0 1 20 6.5v3.2L15.6 11 20 12.3v5.2A2.5 2.5 0 0 1 17.5 20H16"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="br-l" d="M8 4H6.5A2.5 2.5 0 0 0 4 6.5v3.2L8.4 11 4 12.3v5.2A2.5 2.5 0 0 0 6.5 20H8"/><path class="br-r" d="M16 4h1.5A2.5 2.5 0 0 1 20 6.5v3.2L15.6 11 20 12.3v5.2A2.5 2.5 0 0 1 17.5 20H16"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
       <span class="tile-body">
         <h3>Base64</h3>
         <p>UTF-8 安全的编解码，支持标准与 URL 安全字母表。</p>
@@ -467,7 +685,7 @@ a { color: inherit; }
     </a>
 
     <a class="tile t-foyue" href="pages/foyue.html">
-      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle class="ring-o" cx="12" cy="12" r="8.5"/><circle class="ring-i" cx="12" cy="12" r="3.4"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
       <span class="tile-body">
         <h3>佛曰</h3>
         <p>与佛论禅 V1「佛曰：……」的加密与解密。</p>
@@ -484,7 +702,7 @@ a { color: inherit; }
     </a>
 
     <a class="tile t-subtitle" href="pages/subtitle.html">
-      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.6"/><path d="M7 10h6M7 14h9"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.6"/><path class="l1" d="M7 10h6"/><path class="l2" d="M7 14h9"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
       <span class="tile-body">
         <h3>字幕转换</h3>
         <p>LRC / SRT / VTT 互转，支持多文件批量。</p>
@@ -492,7 +710,7 @@ a { color: inherit; }
     </a>
 
     <a class="tile t-srt" href="pages/srtedit.html">
-      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="M15.4 4.6a2.2 2.2 0 0 1 3.1 3.1L9.2 17l-4.4 1.3L6.1 14z"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path class="pencil" d="M15.4 4.6a2.2 2.2 0 0 1 3.1 3.1L9.2 17l-4.4 1.3L6.1 14z"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
       <span class="tile-body">
         <h3>SRT 编辑器</h3>
         <p>逐条改时间码和文本，多选批量删除、整体平移。</p>
@@ -500,7 +718,7 @@ a { color: inherit; }
     </a>
 
     <a class="tile t-ocr" href="pages/ocr.html">
-      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5.6A2.6 2.6 0 0 1 5.6 3H8"/><path d="M16 3h2.4A2.6 2.6 0 0 1 21 5.6V8"/><path d="M21 16v2.4A2.6 2.6 0 0 1 18.4 21H16"/><path d="M8 21H5.6A2.6 2.6 0 0 1 3 18.4V16"/><path d="M3.5 12h17"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g class="corners"><path d="M3 8V5.6A2.6 2.6 0 0 1 5.6 3H8"/><path d="M16 3h2.4A2.6 2.6 0 0 1 21 5.6V8"/><path d="M21 16v2.4A2.6 2.6 0 0 1 18.4 21H16"/><path d="M8 21H5.6A2.6 2.6 0 0 1 3 18.4V16"/></g><path class="scan" d="M3.5 12h17"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
       <span class="tile-body">
         <h3>浏览器 OCR <span class="net">需要联网</span></h3>
         <p>中英日文字识别，模型在本地跑，图片不外传。</p>
@@ -508,7 +726,7 @@ a { color: inherit; }
     </a>
 
     <a class="tile t-image" href="pages/image.html">
-      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.6"/><circle cx="10.4" cy="10.4" r="3.3"/><path d="m13.1 13.1 4.3 4.3"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.6"/><g class="lens"><circle cx="10.4" cy="10.4" r="3.3"/><path d="m13.1 13.1 4.3 4.3"/></g></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
       <span class="tile-body">
         <h3>反向图片搜索 <span class="net">需要联网</span></h3>
         <p>一键跳转 Lens、SauceNAO、ascii2d 等搜图站。</p>
@@ -516,7 +734,7 @@ a { color: inherit; }
     </a>
 
     <a class="tile t-ip" href="pages/ip.html">
-      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.6 2.5 4 5.4 4 8.6s-1.4 6.1-4 8.6c-2.6-2.5-4-5.4-4-8.6S9.4 5.9 12 3.4z"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
+      <span class="tile-top"><span class="tile-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path class="meridian" d="M12 3.4c2.6 2.5 4 5.4 4 8.6s-1.4 6.1-4 8.6c-2.6-2.5-4-5.4-4-8.6S9.4 5.9 12 3.4z"/></svg></span><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span>
       <span class="tile-body">
         <h3>IP 信息查询 <span class="net">需要联网</span></h3>
         <p>公网出口、归属地、运营商，以及 WebRTC 泄漏检测。</p>
