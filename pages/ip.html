@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IP 信息查询 · 工具箱</title>
 <meta name="description" content="查看当前网络的公网 IP、归属地、运营商，以及 WebRTC 是否会泄漏本地地址。">
-<meta name="theme-color" content="#fb7299">
+<meta name="theme-color" content="#f0eefb">
 <link rel="stylesheet" href="../css/style.css">
 <script>
   (function () {
@@ -19,7 +19,7 @@
   })();
 </script>
 </head>
-<body>
+<body class="page-ip">
 
 <div class="topline">
   <a class="back" href="../index.html">
@@ -65,7 +65,7 @@
     <div id="stunList" class="ip-list">
       <span class="ip-chip">尚未检测</span>
     </div>
-    <p style="margin:12px 0 0; font-size:12.5px; color:var(--faint);">
+    <p style="margin:12px 0 0; font-size:12.5px; line-height:1.75; color:var(--ink-soft);">
       通过 STUN 收集 ICE 候选地址。带 <b>srflx</b>（服务器反射）的通常就是你的公网出口；
       带 <b>host</b> 的是局域网内网地址。如果这里出现了你没走代理的真实地址，就说明存在 WebRTC 泄漏。
     </p>
